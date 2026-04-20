@@ -1,0 +1,48 @@
+# === Root / General ===
+.env
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# === Backend (Java / Maven) ===
+backend_java/target/
+backend_java/*.jar
+backend_java/*.war
+backend_java/*.zip
+backend_java/*.tar.gz
+backend_java/.mvn/wrapper/maven-wrapper.jar
+backend_java/.settings/
+backend_java/.project
+backend_java/.classpath
+backend_java/.factorypath
+
+# === Frontend (Node / React / Vite) ===
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# === Python / Scripts ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+scripts/__pycache__/
+
+# === Database / Data artifacts ===
+# Giữ lại GeoJSON gốc nhưng loại bỏ các file tạm nếu có
+database/*.log
+hust_map/*.bak
+hust_map/buildings_metadata.json_old
