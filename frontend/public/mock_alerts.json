@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "alert_id": "alert_0",
+        "type": "construction",
+        "message": "Khu vực đang thi công sửa chữa, vui lòng đi đường vòng."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.846317,
+              21.005809000000003
+            ],
+            [
+              105.847317,
+              21.005809000000003
+            ],
+            [
+              105.847317,
+              21.006809
+            ],
+            [
+              105.846317,
+              21.006809
+            ],
+            [
+              105.846317,
+              21.005809000000003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "alert_id": "alert_1",
+        "type": "construction",
+        "message": "Khu vực đang thi công sửa chữa, vui lòng đi đường vòng."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.840797,
+              21.005802000000003
+            ],
+            [
+              105.841797,
+              21.005802000000003
+            ],
+            [
+              105.841797,
+              21.006802
+            ],
+            [
+              105.840797,
+              21.006802
+            ],
+            [
+              105.840797,
+              21.005802000000003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "alert_id": "alert_2",
+        "type": "construction",
+        "message": "Khu vực đang thi công sửa chữa, vui lòng đi đường vòng."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.84503099999999,
+              21.004674
+            ],
+            [
+              105.846031,
+              21.004674
+            ],
+            [
+              105.846031,
+              21.005674
+            ],
+            [
+              105.84503099999999,
+              21.005674
+            ],
+            [
+              105.84503099999999,
+              21.004674
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

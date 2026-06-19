@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { MapContainer, GeoJSON, Polyline, useMapEvents, Pane, ZoomControl, Marker, useMap } from 'react-leaflet';
+import { MapContainer, GeoJSON, Polyline, useMapEvents, Pane, ZoomControl, Marker, useMap, TileLayer } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import { 
-  Navigation, MapPin, Clock, Search, X, Loader2, LocateFixed, Layers, Menu, CircleDot, MapPinned, ArrowUpDown, Footprints
+  Navigation, MapPin, Clock, Search, X, Loader2, LocateFixed, Layers, Menu, CircleDot, MapPinned, ArrowUpDown, Footprints,
+  Bus, Car, Bike, Mountain, Flame, Wind, Route, Ruler, Navigation2
 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
@@ -45,6 +46,57 @@ const App: React.FC = () => {
   const [currentZoom, setCurrentZoom] = useState(17);
   const [flyCenter, setFlyCenter] = useState<[number, number] | null>(null);
   
+  // Custom Layer State
+  const [showLayerPanel, setShowLayerPanel] = useState(false);
+  const [activeBaseLayer, setActiveBaseLayer] = useState<'default' | 'satellite' | 'terrain'>('default');
+  const [activeOverlays, setActiveOverlays] = useState<string[]>([]);
+  const [mockData, setMockData] = useState<any>({ traffic: null, air: null, alerts: null });
+
+  // Thêm state cho Đo lường
+  const [isMeasuring, setIsMeasuring] = useState(false);
+  const [measurementPoints, setMeasurementPoints] = useState<L.LatLngExpression[]>([]);
+  
+  const calculateTotalDistance = (points: L.LatLngExpression[]) => {
+    let d = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      d += L.latLng(points[i] as any).distanceTo(L.latLng(points[i + 1] as any));
+    }
+    return d;
+  };
+
+  const MOCK_BUS_STOPS = [
+    { id: 1, name: 'Trạm xe buýt ĐH Bách Khoa', lat: 21.002, lon: 105.841 },
+    { id: 2, name: 'Trạm BV Bạch Mai', lat: 20.999, lon: 105.840 },
+    { id: 3, name: 'Trạm Đại Cồ Việt', lat: 21.007, lon: 105.845 },
+    { id: 4, name: 'Trạm Trần Đại Nghĩa', lat: 21.003, lon: 105.846 }
+  ];
+
+  // Tạo mask (mặt nạ) để che đi phần bên ngoài khuôn viên HUST
+  const maskGeoJson = useMemo(() => {
+    if (!layers.base || !layers.base.features || layers.base.features.length === 0) return null;
+    try {
+      const geom = layers.base.features[0].geometry;
+      // Tọa độ bao phủ toàn thế giới
+      const worldOuter = [
+        [180, 90], [180, -90], [-180, -90], [-180, 90], [180, 90]
+      ];
+      let rings: any[] = [worldOuter];
+      if (geom.type === 'Polygon') {
+        rings.push(geom.coordinates[0]);
+      } else if (geom.type === 'MultiPolygon') {
+        geom.coordinates.forEach((poly: any) => rings.push(poly[0]));
+      }
+      return {
+        type: "FeatureCollection",
+        features: [{
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: rings }
+        }]
+      };
+    } catch (e) { return null; }
+  }, [layers.base]);
+
   const [mainSearch, setMainSearch] = useState('');
   const [startSearch, setStartSearch] = useState('');
   const [endSearch, setEndSearch] = useState('');
@@ -65,12 +117,33 @@ const App: React.FC = () => {
         const [lResp, sResp] = await Promise.all([axios.get(`${API_BASE}/map/layers`), axios.get(`${API_BASE}/map/search`)]);
         const data = lResp.data;
         const parse = (s: any) => (typeof s === 'object' ? s : JSON.parse(s));
-        setLayers({ base: parse(data.base), grass: parse(data.grass), trees: parse(data.trees), water: parse(data.water), roads: parse(data.roads), buildings: parse(data.buildings) });
+        setLayers({ 
+          base: parse(data.base), 
+          grass: parse(data.grass), 
+          trees: parse(data.trees), 
+          water: parse(data.water), 
+          roads: parse(data.roads), 
+          buildings: parse(data.buildings),
+          parking: parse(data.parking)
+        });
         setAllPlaces(sResp.data);
       } catch (e) { console.error(e); }
     };
     fetchBase();
+
+    // Fetch mock data for overlays
+    Promise.all([
+      fetch('/mock_traffic.json').then(r => r.json()).catch(() => null),
+      fetch('/mock_air_quality.json').then(r => r.json()).catch(() => null),
+      fetch('/mock_alerts.json').then(r => r.json()).catch(() => null)
+    ]).then(([traffic, air, alerts]) => {
+      setMockData({ traffic, air, alerts });
+    });
   }, []);
+
+  const toggleOverlay = (id: string) => {
+    setActiveOverlays(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  };
 
   const handleSelectOnMap = React.useCallback((latlng: [number, number], name: string) => {
     const { showRoutingPanel: isRouting, focusInput: currentFocus, startPoint: sP } = statusRef.current;
@@ -139,7 +212,13 @@ const App: React.FC = () => {
 
   const MapEvents = () => {
     useMapEvents({
-      click: (e) => handleSelectOnMap([e.latlng.lat, e.latlng.lng], `Vị trí ghìm (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`),
+      click: (e) => {
+        if (isMeasuring) {
+          setMeasurementPoints(prev => [...prev, e.latlng]);
+        } else {
+          handleSelectOnMap([e.latlng.lat, e.latlng.lng], `Vị trí ghìm (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
+        }
+      },
       zoomend: (e) => setCurrentZoom(e.target.getZoom())
     });
     return null;
@@ -152,10 +231,15 @@ const App: React.FC = () => {
   const memoizedBuildings = useMemo(() => (
     layers.buildings && (
       <GeoJSON 
-        key={`buildings-${currentZoom}`} data={layers.buildings} 
-        style={(f) => getLayerStyle('buildings', f) as any} 
+        key={`buildings-${activeBaseLayer}`} data={layers.buildings} 
+        style={(f) => {
+          if (activeBaseLayer !== 'default') {
+            return { color: 'transparent', fillColor: 'transparent', weight: 0, fillOpacity: 0 };
+          }
+          return getLayerStyle('buildings', f) as any;
+        }} 
         onEachFeature={(f, l) => {
-          if (f.properties?.name && currentZoom >= 17) l.bindTooltip(f.properties.name, { permanent: true, direction: 'center', className: 'leaflet-label-v2' });
+          if (f.properties?.name) l.bindTooltip(f.properties.name, { permanent: true, direction: 'center', className: 'leaflet-label-v2' });
           l.on('click', (e) => {
             L.DomEvent.stopPropagation(e);
             handleSelectOnMap([e.latlng.lat, e.latlng.lng], f.properties?.name || "Công trình");
@@ -164,7 +248,7 @@ const App: React.FC = () => {
         pointToLayer={() => L.layerGroup([]) as any}
       />
     )
-  ), [layers.buildings, currentZoom]);
+  ), [layers.buildings, activeBaseLayer]);
 
   const renderDropdown = (query: string, type: 'main' | 'start' | 'end') => {
     if (!query.trim()) return null;
@@ -252,9 +336,60 @@ const App: React.FC = () => {
         </div>
       )}
 
+      {/* Layer Control Panel */}
+      {showLayerPanel && (
+        <div className="google-layer-panel">
+          <div className="panel-header">
+            <h3>Thông tin chi tiết trên bản đồ</h3>
+            <button onClick={() => setShowLayerPanel(false)}><X size={20} /></button>
+          </div>
+          
+          <div className="panel-section">
+            <div className="grid-3">
+              <div className={`item-box ${activeOverlays.includes('traffic') ? 'active' : ''}`} onClick={() => toggleOverlay('traffic')}>
+                <div className="icon-wrapper"><Car color="#34A853" size={24} /></div>
+                <span>Tình trạng giao thông</span>
+              </div>
+              <div className={`item-box ${activeOverlays.includes('bicycling') ? 'active' : ''}`} onClick={() => toggleOverlay('bicycling')}>
+                <div className="icon-wrapper"><Bike color="#1A73E8" size={24} /></div>
+                <span>Đi xe đạp</span>
+              </div>
+              <div className={`item-box ${activeOverlays.includes('alerts') ? 'active' : ''}`} onClick={() => toggleOverlay('alerts')}>
+                <div className="icon-wrapper"><Flame color="#EA4335" size={24} /></div>
+                <span>Cháy rừng</span>
+              </div>
+              <div className={`item-box ${activeOverlays.includes('air') ? 'active' : ''}`} onClick={() => toggleOverlay('air')}>
+                <div className="icon-wrapper"><Wind color="#34A853" size={24} /></div>
+                <span>Chất lượng không khí</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="divider"></div>
+
+          <div className="panel-section">
+            <h4>Loại bản đồ</h4>
+            <div className="grid-3">
+              <div className={`item-box map-type ${activeBaseLayer === 'default' ? 'active' : ''}`} onClick={() => setActiveBaseLayer('default')}>
+                <div className="img-box bg-default"></div>
+                <span>Mặc định</span>
+              </div>
+              <div className={`item-box map-type ${activeBaseLayer === 'satellite' ? 'active' : ''}`} onClick={() => setActiveBaseLayer('satellite')}>
+                <div className="img-box bg-satellite"></div>
+                <span>Vệ tinh</span>
+              </div>
+              <div className={`item-box map-type ${activeBaseLayer === 'terrain' ? 'active' : ''}`} onClick={() => setActiveBaseLayer('terrain')}>
+                <div className="img-box bg-terrain"></div>
+                <span>Địa hình</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="floating-actions-v4">
         <button className="action-fab"><LocateFixed size={20} /></button>
-        <button className="action-fab"><Layers size={20} /></button>
+        <button className="action-fab" onClick={() => setShowLayerPanel(!showLayerPanel)}><Layers size={20} /></button>
       </div>
 
       <MapContainer 
@@ -270,17 +405,172 @@ const App: React.FC = () => {
         <MapController center={flyCenter} />
         <ZoomControl position="bottomright" />
         <MapEvents />
-        <Pane name="base-p" style={{ zIndex: 100 }}>{layers.base && <GeoJSON data={layers.base} style={() => getLayerStyle('base', {})} />}</Pane>
-        <Pane name="grass-p" style={{ zIndex: 110 }}>{layers.grass && <GeoJSON data={layers.grass} style={(f) => getLayerStyle('grass', f) as any} />}</Pane>
-        <Pane name="water-p" style={{ zIndex: 120 }}>{layers.water && <GeoJSON data={layers.water} style={(f) => getLayerStyle('water', f) as any} />}</Pane>
-        <Pane name="road-p" style={{ zIndex: 130 }}>{memoizedRoads}</Pane>
-        <Pane name="tree-p" style={{ zIndex: 140 }}>
-          {layers.trees && <GeoJSON key={`t-${currentZoom}`} data={layers.trees} 
-             filter={(f: any) => { const c = f.geometry.coordinates; const s = Math.abs(Math.sin(c[0] * 1000 + c[1]) * 10000); return (currentZoom >= 19) || (currentZoom >= 18 && s % 2 < 1) || (currentZoom >= 17 && s % 5 < 1); }}
-             pointToLayer={(f, l) => L.circleMarker(l, { radius: currentZoom >= 18 ? 2 : 1, fillColor: '#5A9460', color: '#4A7C4E', weight: 0.3, fillOpacity: 0.7 })} 
-          />}
+        
+        {/* Lớp nền cơ bản của HUST */}
+        <Pane name="base-p" style={{ zIndex: 100 }}>
+          {layers.base && <GeoJSON data={layers.base} style={() => getLayerStyle('base', {})} />}
         </Pane>
+
+        {/* Lớp Vệ tinh / Địa hình (Chỉ load các tile nằm trong HUST_BOUNDS) */}
+        {activeBaseLayer === 'satellite' && (
+          <Pane name="satellite-p" style={{ zIndex: 105 }}>
+            <TileLayer
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              bounds={HUST_BOUNDS}
+              maxNativeZoom={19}
+            />
+          </Pane>
+        )}
+        {activeBaseLayer === 'terrain' && (
+          <Pane name="terrain-p" style={{ zIndex: 105 }}>
+            <TileLayer
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              bounds={HUST_BOUNDS}
+              maxNativeZoom={17}
+            />
+          </Pane>
+        )}
+
+        {/* Lớp Mask che phần bên ngoài khuôn viên trường, tạo hiệu ứng cắt viền hoàn hảo */}
+        {activeBaseLayer !== 'default' && maskGeoJson && (
+          <Pane name="mask-p" style={{ zIndex: 106 }}>
+            <GeoJSON 
+              key={`mask-${activeBaseLayer}`}
+              data={maskGeoJson} 
+              style={{ fillColor: '#f8f9fa', fillOpacity: 1, weight: 0, color: 'transparent' }} 
+            />
+          </Pane>
+        )}
+
+        {/* Các lớp cảnh quan chỉ hiển thị ở Mặc định */}
+        {activeBaseLayer === 'default' && layers.grass && (
+          <Pane name="grass-p" style={{ zIndex: 110 }}>
+            <GeoJSON data={layers.grass} style={(f) => getLayerStyle('grass', f) as any} />
+          </Pane>
+        )}
+        {activeBaseLayer === 'default' && layers.water && (
+          <Pane name="water-p" style={{ zIndex: 120 }}>
+            <GeoJSON data={layers.water} style={(f) => getLayerStyle('water', f) as any} />
+          </Pane>
+        )}
+        {activeBaseLayer === 'default' && layers.trees && (
+          <Pane name="tree-p" style={{ zIndex: 140 }}>
+            <GeoJSON key="t" data={layers.trees} 
+               filter={(f: any) => { 
+                 const c = f.geometry.coordinates; 
+                 // Tạo một hash ngẫu nhiên từ tọa độ
+                 const s = Math.abs(Math.sin(c[0] * 1000 + c[1]) * 10000); 
+                 // Lọc cực mạnh: Chỉ giữ lại khoảng 8% số lượng cây để trình duyệt không bị treo
+                 return s % 100 < 8; 
+               }}
+               pointToLayer={(f, l) => {
+                 const size = 18; // Tăng nhẹ kích thước để bù đắp số lượng cây bị giảm
+                 const icon = L.divIcon({
+                   html: `<div style="font-size: ${size}px; line-height: 1; text-align: center; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.3));">🌳</div>`,
+                   className: 'custom-tree-icon',
+                   iconSize: [size, size],
+                   iconAnchor: [size / 2, size]
+                 });
+                 return L.marker(l, { icon });
+               }} 
+            />
+          </Pane>
+        )}
+
+        {/* Lớp đường sá và tòa nhà */}
+        <Pane name="road-p" style={{ zIndex: 130 }}>{memoizedRoads}</Pane>
         <Pane name="build-p" style={{ zIndex: 150 }}>{memoizedBuildings}</Pane>
+
+        {/* Lớp bãi đỗ xe (Parking) */}
+        {layers.parking && (
+          <Pane name="parking-p" style={{ zIndex: 160 }}>
+            <GeoJSON 
+              key="parking"
+              data={layers.parking}
+              pointToLayer={(f, l) => {
+                const icon = L.divIcon({
+                  html: `<div style="background:#1A73E8;color:white;width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.3);font-size:12px;font-weight:bold;">P</div>`,
+                  className: '', iconSize: [18, 18], iconAnchor: [9, 9]
+                });
+                return L.marker(l, { icon });
+              }}
+              onEachFeature={(f, l) => {
+                if (f.properties?.name) {
+                  l.bindTooltip(f.properties.name, { permanent: true, direction: 'bottom', className: 'leaflet-label-v2', offset: [0, 10] });
+                }
+                l.on('click', (e) => {
+                  L.DomEvent.stopPropagation(e);
+                  handleSelectOnMap([e.latlng.lat, e.latlng.lng], f.properties?.name || "Bãi đỗ xe");
+                });
+              }}
+            />
+          </Pane>
+        )}
+
+        {/* Các lớp Overlay (Cảnh báo, Giao thông, Không khí) */}
+        {activeOverlays.includes('traffic') && layers.roads && (
+          <Pane name="traffic-p" style={{ zIndex: 300 }}>
+            <GeoJSON 
+              key="traffic"
+              data={layers.roads} 
+              style={(f: any) => {
+                const n = f.properties?.name || "";
+                let level = 1;
+                
+                // Thuật toán tạo ùn tắc giả lập cố định dựa trên tọa độ và tên đường
+                const coords = f.geometry.coordinates;
+                const firstCoord = coords[0] && coords[0][0] ? (typeof coords[0][0] === 'number' ? coords[0][0] : coords[0][0][0]) : 0;
+                const hash = Math.abs(Math.sin((firstCoord as number) * 10000)) * 100;
+                
+                if (n.includes("Đại Cồ Việt") || n.includes("Giải Phóng")) level = 3; // Tắc đường ngoài rìa
+                else if (n.includes("Trần Đại Nghĩa") || n.includes("Tạ Quang Bửu")) level = 2;
+                else if (hash > 85) level = 3;
+                else if (hash > 60) level = 2;
+                else level = 1;
+
+                const color = level === 1 ? '#34A853' : (level === 2 ? '#FBBC04' : '#EA4335');
+                return { color, weight: 4, opacity: 0.9 };
+              }} 
+            />
+          </Pane>
+        )}
+        {activeOverlays.includes('air') && mockData.air && (
+          <Pane name="air-p" style={{ zIndex: 310 }}>
+            <GeoJSON 
+              data={mockData.air}
+              pointToLayer={(f: any, latlng: any) => {
+                const aqi = f.properties?.aqi || 50;
+                const color = aqi < 50 ? '#34A853' : (aqi < 100 ? '#FBBC04' : '#EA4335');
+                return L.circleMarker(latlng, { radius: 25, fillColor: color, color: 'transparent', fillOpacity: 0.5 });
+              }}
+            />
+          </Pane>
+        )}
+        {activeOverlays.includes('alerts') && mockData.alerts && (
+          <Pane name="alerts-p" style={{ zIndex: 320 }}>
+            <GeoJSON 
+              data={mockData.alerts}
+              style={{ color: '#EA4335', fillColor: '#EA4335', weight: 2, fillOpacity: 0.4, dashArray: '5, 5' }}
+            />
+          </Pane>
+        )}
+
+        {/* Lớp Xe đạp */}
+        {activeOverlays.includes('bicycling') && layers.roads && (
+          <Pane name="bicycling-p" style={{ zIndex: 305 }}>
+            <GeoJSON 
+              key="bike" data={layers.roads} 
+              style={(f: any) => {
+                const n = f.properties?.name || "";
+                if (n.includes("Đại Cồ Việt") || n.includes("Giải Phóng") || n.includes("Trần Đại Nghĩa") || n.includes("Tạ Quang Bửu") || (f.geometry.coordinates[0]?.length || 0) > 10) {
+                  return { color: '#10B981', weight: 4, dashArray: '5, 8', opacity: 0.9 };
+                }
+                return { color: 'transparent', weight: 0 };
+              }} 
+            />
+          </Pane>
+        )}
+
         <Pane name="mark-p" style={{ zIndex: 600 }}>
             {searchMarker && <Marker position={searchMarker} icon={RED_ICON} />}
             {startPoint && <Marker position={startPoint} icon={GREEN_ICON} />}
@@ -341,6 +631,29 @@ const App: React.FC = () => {
         .primary-btn-v4:hover { background: var(--hust-red-dark); box-shadow: 0 6px 16px rgba(185,28,28,0.35); transform: translateY(-1px); }
         .primary-btn-v4:active { transform: translateY(0); }
 
+        /* Custom Layer Panel UI */
+        .google-layer-panel { position: absolute; top: 70px; right: 20px; background: white; width: 340px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 2000; padding: 16px; font-family: Roboto, Arial, sans-serif; pointer-events: auto; }
+        .google-layer-panel .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .google-layer-panel .panel-header h3 { font-size: 16px; font-weight: 500; margin: 0; color: #202124; }
+        .google-layer-panel .panel-header button { background: none; border: none; cursor: pointer; color: #5f6368; }
+        .google-layer-panel h4 { font-size: 14px; color: #202124; margin: 12px 0 16px 0; font-weight: 500; }
+        .google-layer-panel .divider { height: 1px; background: #e8eaed; margin: 16px 0; }
+        .google-layer-panel .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
+        
+        .item-box { display: flex; flex-direction: column; align-items: center; cursor: pointer; text-align: center; }
+        .item-box span { font-size: 12px; color: #3c4043; margin-top: 8px; font-weight: 500; line-height: 1.3; }
+        .icon-wrapper { width: 50px; height: 50px; border-radius: 12px; background: #f1f3f4; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; transition: all 0.2s; }
+        .item-box:hover:not(.disabled) .icon-wrapper { background: #e8eaed; }
+        .item-box.active .icon-wrapper { border-color: #1A73E8; background: #e8f0fe; }
+        .item-box.disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .img-box { width: 64px; height: 64px; border-radius: 12px; border: 2px solid transparent; background-size: cover; background-position: center; margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
+        .item-box.map-type.active .img-box { border-color: #1A73E8; border-width: 3px; }
+        .item-box.map-type span { font-size: 13px; font-weight: 600; }
+        .bg-default { background-color: #e8eaed; background-image: url('https://www.google.com/images/branding/product/ico/maps_15dp.ico'); background-size: 50%; background-repeat: no-repeat; }
+        .bg-satellite { background-color: #1A73E8; background-image: url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/28276/52210'); }
+        .bg-terrain { background-color: #34A853; background-image: url('https://a.tile.opentopomap.org/16/52210/28276.png'); }
+
         /* Marker & Icons */
         .marker-pin { background-color: var(--hust-red); width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
         .marker-pin::after { content: ''; background-color: white; width: 10px; height: 10px; border-radius: 50%; transform: rotate(45deg); display: block; }
@@ -351,6 +664,11 @@ const App: React.FC = () => {
         .clear-sub-btn { color: #94A3B8; cursor: pointer; margin-left: 8px; transition: color 0.2s; }
         .clear-sub-btn:hover { color: var(--hust-red); }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        /* Measurement Tool */
+        .measure-dot { background: white; border: 3px solid #202124; border-radius: 50%; width: 12px; height: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .measure-tooltip { background: #202124; color: white; border: none; font-weight: bold; border-radius: 6px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .measure-tooltip::before { border-right-color: #202124 !important; }
       `}</style>
     </div>
   );

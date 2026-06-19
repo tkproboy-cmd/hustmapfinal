@@ -1,0 +1,263 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_0",
+        "congestion_level": 2,
+        "name": "Đoạn đường nội bộ 0"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.842472,
+            21.005888
+          ],
+          [
+            105.843278,
+            21.006413
+          ],
+          [
+            105.844439,
+            21.005115
+          ],
+          [
+            105.845306,
+            21.005145
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_1",
+        "congestion_level": 2,
+        "name": "Đoạn đường nội bộ 1"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.842397,
+            21.00427
+          ],
+          [
+            105.844141,
+            21.005048
+          ],
+          [
+            105.846783,
+            21.002309
+          ],
+          [
+            105.842735,
+            21.006131
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_2",
+        "congestion_level": 1,
+        "name": "Đoạn đường nội bộ 2"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.842071,
+            21.004264
+          ],
+          [
+            105.8411,
+            21.003625
+          ],
+          [
+            105.845174,
+            21.00363
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_3",
+        "congestion_level": 2,
+        "name": "Đoạn đường nội bộ 3"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.842651,
+            21.003661
+          ],
+          [
+            105.84221,
+            21.004579
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_4",
+        "congestion_level": 1,
+        "name": "Đoạn đường nội bộ 4"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.84464,
+            21.006281
+          ],
+          [
+            105.844786,
+            21.002209
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_5",
+        "congestion_level": 3,
+        "name": "Đoạn đường nội bộ 5"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.842539,
+            21.004097
+          ],
+          [
+            105.844173,
+            21.003653
+          ],
+          [
+            105.841749,
+            21.005838
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_6",
+        "congestion_level": 2,
+        "name": "Đoạn đường nội bộ 6"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.847304,
+            21.00434
+          ],
+          [
+            105.841341,
+            21.002861
+          ],
+          [
+            105.844589,
+            21.004126
+          ],
+          [
+            105.84409,
+            21.00538
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_7",
+        "congestion_level": 2,
+        "name": "Đoạn đường nội bộ 7"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.843987,
+            21.005836
+          ],
+          [
+            105.843637,
+            21.001591
+          ],
+          [
+            105.84134,
+            21.001522
+          ],
+          [
+            105.847356,
+            21.00251
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_8",
+        "congestion_level": 3,
+        "name": "Đoạn đường nội bộ 8"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.842263,
+            21.001512
+          ],
+          [
+            105.843927,
+            21.007327
+          ],
+          [
+            105.84121,
+            21.006531
+          ],
+          [
+            105.846501,
+            21.004382
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_id": "road_9",
+        "congestion_level": 2,
+        "name": "Đoạn đường nội bộ 9"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            105.84729,
+            21.005073
+          ],
+          [
+            105.841001,
+            21.004924
+          ]
+        ]
+      }
+    }
+  ]
+}

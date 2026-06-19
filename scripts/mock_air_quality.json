@@ -1,0 +1,245 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_0",
+        "aqi": 32,
+        "status": "Tốt",
+        "description": "Trạm đo ảo số 0"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.842176,
+          21.003
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_1",
+        "aqi": 34,
+        "status": "Tốt",
+        "description": "Trạm đo ảo số 1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.844055,
+          21.005655
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_2",
+        "aqi": 69,
+        "status": "Khá",
+        "description": "Trạm đo ảo số 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.842569,
+          21.007064
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_3",
+        "aqi": 109,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 3"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.841993,
+          21.007285
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_4",
+        "aqi": 159,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 4"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.841508,
+          21.003442
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_5",
+        "aqi": 127,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 5"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.84154,
+          21.001464
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_6",
+        "aqi": 175,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 6"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.847478,
+          21.006886
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_7",
+        "aqi": 156,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 7"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.842575,
+          21.002487
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_8",
+        "aqi": 176,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 8"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.842976,
+          21.002645
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_9",
+        "aqi": 137,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 9"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.84391,
+          21.003973
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_10",
+        "aqi": 155,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 10"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.843384,
+          21.00664
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_11",
+        "aqi": 64,
+        "status": "Khá",
+        "description": "Trạm đo ảo số 11"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.845526,
+          21.005744
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_12",
+        "aqi": 136,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 12"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.843318,
+          21.00505
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_13",
+        "aqi": 104,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 13"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.844411,
+          21.001663
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aq_station_14",
+        "aqi": 152,
+        "status": "Kém",
+        "description": "Trạm đo ảo số 14"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.847397,
+          21.006913
+        ]
+      }
+    }
+  ]
+}

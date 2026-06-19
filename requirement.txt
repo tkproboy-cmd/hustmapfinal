@@ -8,3 +8,4 @@ pandas
 shapely
 networkx
 geoalchemy2
+dotenv
